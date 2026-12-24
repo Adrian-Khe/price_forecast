@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 dist/
+.coverage
 
 # data and artifacts
 data/

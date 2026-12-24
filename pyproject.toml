@@ -1,0 +1,32 @@
+[project]
+name = "price-forecast"
+version = "0.1.0"
+description = "Hourly forecasting of french power load"
+authors = [
+    {name = "Adrian-Khe",email = "adrian.khelili@eviden.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pandas (>=3.1.2,<4.0.0)",
+    "numpy (>=2.5.5,<3.0.0)",
+    "scikit-learn (>=1.10.0,<2.0.0)"
+]
+
+
+[project.scripts]
+price-forecast = "price_forecast.main:main"
+
+[tool.poetry]
+packages = [{ include = "price_forecast", from = "src" }]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[tool.poetry.group.dev.dependencies]
+jupyterlab = "^4.7.0"
+matplotlib = "^3.11.2"
+pytest = "^9.2.0"
+gdown = "^7.0.1"
+

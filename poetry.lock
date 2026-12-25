@@ -173,6 +173,22 @@ files = [
 ]
 
 [[package]]
+name = "autoflake"
+version = "2.4.0"
+description = "Removes unused imports and unused variables"
+optional = false
+python-versions = ">=3.10"
+groups = ["dev"]
+markers = "sys_platform == \"win32\" or sys_platform == \"emscripten\" or sys_platform != \"win32\" and sys_platform != \"emscripten\""
+files = [
+    {file = "autoflake-2.4.0-py3-none-any.whl", hash = "sha256:85df69176550d5e070bdf4a12a1bcdad062998ed458b20a605630e74b758c7ce"},
+    {file = "autoflake-2.4.0.tar.gz", hash = "sha256:ef7c496d9bce9d2cef049f24e482d1d3090c37fbd44e5e85dfb00db3c78ee16c"},
+]
+
+[package.dependencies]
+pyflakes = ">=3.0.0"
+
+[[package]]
 name = "babel"
 version = "2.19.0"
 description = "Internationalization utilities"
@@ -4393,4 +4409,4 @@ dev = ["pytest", "setuptools"]
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.12"
-content-hash = "c85513bb07df0a5844e1df5d594f214c835ecd68eca9d6fd4fd30382883de549"
+content-hash = "82483bbed9d859616663f0e526c5269955c5f53c6df7ac5a7fb80eabd8cc6a83"

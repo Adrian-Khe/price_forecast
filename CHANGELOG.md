@@ -1,6 +1,32 @@
 # CHANGELOG
 
 
+## v0.1.0 (2026-12-25)
+
+### Chores
+
+- **dependencies**: Add data science packages
+  ([`9c630a9`](https://github.com/Adrian-Khe/price_forecast/commit/9c630a9ace358f31205c234647e033ce4a77334a))
+
+### Continuous Integration
+
+- **pr-check**: Check wether the commit message respects the convention
+  ([`2549338`](https://github.com/Adrian-Khe/price_forecast/commit/2549338ac1d64853501143554e229185c672fb20))
+
+- **pr-check**: Update actions checkout version
+  ([`aacab63`](https://github.com/Adrian-Khe/price_forecast/commit/aacab639ad061efa3ca29f2afa78581bcdd94ff3))
+
+### Features
+
+- **preprocessing**: Set up preprocessing steps
+  ([`39ba5fe`](https://github.com/Adrian-Khe/price_forecast/commit/39ba5feb55d683fa68f228d740169ea5f652704b))
+
+### Testing
+
+- **preprocessing**: Preprocessing tests
+  ([`ec73c28`](https://github.com/Adrian-Khe/price_forecast/commit/ec73c28d80c3142f819ea81e2f3431e8a93b89f6))
+
+
 ## v0.0.0 (2026-12-24)
 
 ### Chores

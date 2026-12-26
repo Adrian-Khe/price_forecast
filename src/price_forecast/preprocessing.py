@@ -17,11 +17,11 @@ class Preprocessing:
         self.target_data = target_data
 
     def add_calendar(self, df: pd.DataFrame) -> pd.DataFrame:
-        local = pd.DatetimeIndex(df.index).tz_convert("Europe/Paris")
+        time = pd.DatetimeIndex(df.index)
         return df.assign(
-            hour=local.hour,
-            dayofweek=local.dayofweek,
-            dayofyear=local.dayofyear,
+            hour=time.hour,
+            dayofweek=time.dayofweek,
+            dayofyear=time.dayofyear,
         )
 
     def france_mean(self, weather: pd.DataFrame) -> pd.DataFrame:
@@ -49,4 +49,5 @@ class Preprocessing:
         features = self.add_calendar(features)
         if self.target_data is not None:
             features = features.join(self.target_data)
+            features = features.dropna(subset=self.target_data.columns)
         return features

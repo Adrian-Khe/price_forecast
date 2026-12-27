@@ -1,6 +1,22 @@
 # CHANGELOG
 
 
+## v0.2.0 (2026-12-27)
+
+### Features
+
+- **feature_selection**: Set up feature selection
+  ([`0103322`](https://github.com/Adrian-Khe/price_forecast/commit/01033226c59c0709739623d782f1c4248732f4c5))
+
+- **train_model**: Choose the best model
+  ([`4f6568d`](https://github.com/Adrian-Khe/price_forecast/commit/4f6568d0fd7b75852ebd737d3db0d91ad68a9e00))
+
+### Testing
+
+- **feature_selection**: Set up feature selection tests
+  ([`9bdff8a`](https://github.com/Adrian-Khe/price_forecast/commit/9bdff8a76ee23928082a216b2d5d20549c340fd2))
+
+
 ## v0.1.0 (2026-12-25)
 
 ### Chores

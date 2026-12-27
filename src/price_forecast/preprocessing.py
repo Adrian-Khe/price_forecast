@@ -44,10 +44,10 @@ class Preprocessing:
         raise ValueError(f"Unknown method: {method}")
 
     def build_dataset(self) -> pd.DataFrame:
-        features = self.france_mean(self.weather_data).join(self.network)
-        features = self.handle_missing(features)
-        features = self.add_calendar(features)
+        dataset = self.france_mean(self.weather_data).join(self.network)
+        dataset = self.handle_missing(dataset)
+        dataset = self.add_calendar(dataset)
         if self.target_data is not None:
-            features = features.join(self.target_data)
-            features = features.dropna(subset=self.target_data.columns)
-        return features
+            dataset = dataset.join(self.target_data)
+            dataset = dataset.dropna()
+        return dataset

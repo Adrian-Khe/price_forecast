@@ -5,6 +5,8 @@ import pandas as pd
 from sklearn.base import BaseEstimator, clone
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 
+from price_forecast.utils import get_target
+
 Metric = Literal["mae", "mse", "rmse"]
 
 VALID_METRICS = ("mae", "mse", "rmse")
@@ -34,8 +36,8 @@ class FeatureSelector:
 
         With scale_by, the target is divided by that column (e.g. installed capacity).
         """
-        y_train = self._target(train, target, scale_by)
-        y_valid = self._target(valid, target, scale_by)
+        y_train = get_target(train, target, scale_by)
+        y_valid = get_target(valid, target, scale_by)
 
         baseline = self._error(train, valid, y_train, y_valid, features)
         impact = {}
@@ -87,7 +89,3 @@ class FeatureSelector:
         if self.metric == "mse":
             return mse
         return float(np.sqrt(mse))
-
-    @staticmethod
-    def _target(df: pd.DataFrame, target: str, scale_by: str | None) -> pd.Series:
-        return df[target] if scale_by is None else df[target] / df[scale_by]

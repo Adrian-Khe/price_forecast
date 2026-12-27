@@ -32,12 +32,13 @@ TARGET = pd.DataFrame(
 FEATURE_COLUMNS = ["2t", "ssrd", "EEX_GAS_PEG", "hour", "dayofweek", "dayofyear"]
 
 
-def test_build_dataset_fills_feature_gaps_but_keeps_target_gaps():
+def test_build_dataset_fills_feature_gaps_and_drops_target_gaps():
     data = Preprocessing(WEATHER, NETWORK, TARGET).build_dataset()
 
     assert list(data.columns) == [*FEATURE_COLUMNS, "FR_load_actual"]
-    assert data["EEX_GAS_PEG"].tolist() == [30.0, 40.0, 50.0, 60.0]
-    assert data["FR_load_actual"].isna().tolist() == [False, True, False, False]
+    assert data["EEX_GAS_PEG"].tolist() == [30.0, 50.0, 60.0]
+    assert data["FR_load_actual"].notna().all()
+    assert len(data) == 3
 
 
 def test_build_dataset_without_target():
@@ -53,12 +54,12 @@ CALENDAR = pd.DataFrame(
 )
 
 
-def test_add_calendar_uses_paris_local_time():
+def test_add_calendar_uses_index_time():
     result = Preprocessing(WEATHER, NETWORK).add_calendar(CALENDAR)
 
-    assert result["hour"].tolist() == [1, 23, 0]
-    assert result["dayofweek"].tolist() == [0, 0, 1]
-    assert result["dayofyear"].tolist() == [1, 183, 184]
+    assert result["hour"].tolist() == [0, 21, 22]
+    assert result["dayofweek"].tolist() == [0, 0, 0]
+    assert result["dayofyear"].tolist() == [1, 183, 183]
 
 
 MISSING = pd.DataFrame(

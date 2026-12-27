@@ -17,11 +17,11 @@ class Preprocessing:
         self.target_data = target_data
 
     def add_calendar(self, df: pd.DataFrame) -> pd.DataFrame:
-        local = pd.DatetimeIndex(df.index).tz_convert("Europe/Paris")
+        time = pd.DatetimeIndex(df.index)
         return df.assign(
-            hour=local.hour,
-            dayofweek=local.dayofweek,
-            dayofyear=local.dayofyear,
+            hour=time.hour,
+            dayofweek=time.dayofweek,
+            dayofyear=time.dayofyear,
         )
 
     def france_mean(self, weather: pd.DataFrame) -> pd.DataFrame:
@@ -44,9 +44,10 @@ class Preprocessing:
         raise ValueError(f"Unknown method: {method}")
 
     def build_dataset(self) -> pd.DataFrame:
-        features = self.france_mean(self.weather_data).join(self.network)
-        features = self.handle_missing(features)
-        features = self.add_calendar(features)
+        dataset = self.france_mean(self.weather_data).join(self.network)
+        dataset = self.handle_missing(dataset)
+        dataset = self.add_calendar(dataset)
         if self.target_data is not None:
-            features = features.join(self.target_data)
-        return features
+            dataset = dataset.join(self.target_data)
+            dataset = dataset.dropna()
+        return dataset

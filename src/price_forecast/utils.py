@@ -5,10 +5,11 @@ import yaml
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 CONFIG_PATH = ROOT_DIR / "config" / "config_template.yml"
+MODELS_PATH = ROOT_DIR / "models"
 
 
-def load_paths(config_path: Path = CONFIG_PATH) -> dict[str, Path]:
-    """Read the paths section; relative paths are resolved from the repo root."""
+def load_paths(config_path: Path = CONFIG_PATH) -> dict[str, dict[str, Path]]:
+    """Read the paths section (grouped by train/test); resolved from the repo root."""
     if not config_path.exists():
         raise FileNotFoundError(f"Config file not found: {config_path}")
 
@@ -16,8 +17,10 @@ def load_paths(config_path: Path = CONFIG_PATH) -> dict[str, Path]:
         config = yaml.safe_load(file)
 
     paths = {}
-    for name, value in config["paths"].items():
-        paths[name] = ROOT_DIR / value
+    for group, files in config["paths"].items():
+        paths[group] = {}
+        for name, relative_path in files.items():
+            paths[group][name] = ROOT_DIR / relative_path
     return paths
 
 
@@ -26,3 +29,9 @@ def get_target(df: pd.DataFrame, target: str, scale_by: str | None) -> pd.Series
     if scale_by is None:
         return df[target]
     return df[target] / df[scale_by]
+
+
+def split_train_valid(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Train on 2020-2023, validate on 2024; 2025 is kept for the final test."""
+    data = data.loc[:"2024"]
+    return data.loc[:"2023"], data.loc["2024"]

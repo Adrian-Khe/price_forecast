@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 from sklearn.base import BaseEstimator, clone
 from sklearn.metrics import mean_absolute_error, mean_squared_error
-from sklearn.model_selection import GridSearchCV
+from sklearn.model_selection import GridSearchCV, TimeSeriesSplit
 
 
 class ModelTrainer:
@@ -23,7 +23,7 @@ class ModelTrainer:
             model: Base sklearn model to tune
             param_grid: Dictionary of parameters for GridSearchCV.
                 If empty/None, no tuning.
-            cv: Number of folds for cross-validation
+            cv: Number of time series splits (training data must be time-ordered)
             scoring: Scoring metric for GridSearchCV
             n_jobs: Number of parallel jobs (-1 for all cores)
         """
@@ -34,6 +34,9 @@ class ModelTrainer:
         self.n_jobs = n_jobs
         self.best_model = None
         self.best_params = None
+        self.mae = None
+        self.rmse = None
+        self.mape = None
 
     def tune(self, X_train: pd.DataFrame, y_train: pd.Series) -> BaseEstimator:
         """
@@ -55,7 +58,7 @@ class ModelTrainer:
         gs = GridSearchCV(
             self.model,
             self.param_grid,
-            cv=self.cv,
+            cv=TimeSeriesSplit(n_splits=self.cv),
             scoring=self.scoring,
             n_jobs=self.n_jobs,
             verbose=0,
@@ -96,8 +99,8 @@ class ModelTrainer:
             Dictionary with MAE, RMSE, MAPE %
         """
         predictions = self.predict(X_valid)
-        mae = mean_absolute_error(y_valid, predictions)
-        rmse = np.sqrt(mean_squared_error(y_valid, predictions))
-        mape = 100 * mae / y_valid.abs().mean()
+        self.mae = mean_absolute_error(y_valid, predictions)
+        self.rmse = np.sqrt(mean_squared_error(y_valid, predictions))
+        self.mape = 100 * self.mae / y_valid.abs().mean()
 
-        return {"MAE": mae, "RMSE": rmse, "MAPE %": mape}
+        return {"MAE": self.mae, "RMSE": self.rmse, "MAPE %": self.mape}

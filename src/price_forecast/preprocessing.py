@@ -49,5 +49,5 @@ class Preprocessing:
         dataset = self.add_calendar(dataset)
         if self.target_data is not None:
             dataset = dataset.join(self.target_data)
-            dataset = dataset.dropna()
+        dataset = dataset.dropna()
         return dataset

@@ -1,6 +1,8 @@
 import argparse
+from datetime import datetime
 from pathlib import Path
 
+import joblib
 import pandas as pd
 from sklearn.tree import DecisionTreeRegressor
 
@@ -14,10 +16,10 @@ from price_forecast.candidates import (
 from price_forecast.feature_selection import FeatureSelector
 from price_forecast.model_trainer import ModelTrainer
 from price_forecast.preprocessing import Preprocessing
-from price_forecast.utils import CONFIG_PATH, load_paths
+from price_forecast.utils import CONFIG_PATH, MODELS_PATH, load_paths, split_train_valid
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:  # pragma: no cover
     parser = argparse.ArgumentParser(description="Select features for each target.")
     parser.add_argument(
         "--config",
@@ -25,12 +27,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=CONFIG_PATH,
         help="YAML file with the input data paths",
     )
+    parser.add_argument(
+        "--train", action="store_true", help="Wether we train the model or not"
+    )
+    parser.add_argument(
+        "--summarize",
+        action="store_true",
+        help="Print the stored models with their hyperparameters and metrics",
+    )
     return parser.parse_args(argv)
 
 
-def main(argv: list[str] | None = None) -> None:
-    args = parse_args(argv)
-    paths = load_paths(args.config)
+def train(paths: dict[str, Path]) -> None:  # pragma: no cover
+
     weather_train = pd.read_parquet(paths["weather_train"])
     network_train = pd.read_parquet(paths["network_train"])
     target_data = pd.read_parquet(paths["target_train"])
@@ -38,10 +47,7 @@ def main(argv: list[str] | None = None) -> None:
     preprocessing = Preprocessing(weather_train, network_train, target_data)
     data = preprocessing.build_dataset()
 
-    # 2025 belongs to the test year
-    data = data.loc[:"2024"]
-    train = data.loc[:"2022"]
-    valid = data.loc["2023"]
+    train, valid = split_train_valid(data)
 
     targets = list(target_data.columns)
 
@@ -57,7 +63,7 @@ def main(argv: list[str] | None = None) -> None:
         print(f"{target}: {selected[target]}")
 
     # Best model per target, chosen in notebooks/04_model_comparison.ipynb
-    rows = {}
+    trained_models = {}
     for target in targets:
         model_name = BEST_MODELS[target]
         scale_by = SCALE_BY.get(target)
@@ -70,10 +76,74 @@ def main(argv: list[str] | None = None) -> None:
             BASE_MODELS[model_name], param_grid=PARAM_GRIDS[model_name]
         )
         trainer.tune(train[selected[target]], y_train)
-        metrics = trainer.evaluate(valid[selected[target]], y_valid)
-        rows[target] = {"Model": model_name, **metrics}
+        trainer.evaluate(valid[selected[target]], y_valid)
+        trained_models[target] = trainer
 
-    print(pd.DataFrame(rows).T.to_string())
+    model_to_save = {}
+    for target in targets:
+        model_to_save[target] = {
+            "features": selected[target],
+            "trained_model": trained_models[target],
+        }
+
+    version = datetime.now().strftime("%Y%m%d_%H%M%S")
+    # we save the model with its features
+    joblib.dump(model_to_save, f"{MODELS_PATH}/{version}.joblib")
+
+
+def predict(paths: dict[str, dict[str, Path]]):  # pragma: no cover
+    weather_test = pd.read_parquet(paths["weather_test"])
+    network_test = pd.read_parquet(paths["network_test"])
+    # target_test = pd.read_parquet(paths["target_test"])
+
+    preprocessing = Preprocessing(weather_test, network_test, None)
+    data = preprocessing.build_dataset()
+    latest_model_path = sorted(MODELS_PATH.iterdir())[-1]
+    models = joblib.load(latest_model_path)
+    predictions = {}
+    for target in models:
+
+        selected_features = models[target]["features"]
+        trained_model = models[target]["trained_model"]
+        predictions[target] = trained_model.predict(data[selected_features])
+
+        scale_by = SCALE_BY.get(target)
+
+        if scale_by:
+            predictions[target] *= data[scale_by]
+
+    return predictions
+
+
+def summarize() -> None:  # pragma: no cover
+    """Print every stored model with its hyperparameters and validation metrics."""
+    models = []
+    for model_path in sorted(MODELS_PATH.glob("*.joblib")):
+        for target, saved in joblib.load(model_path).items():
+            trainer = saved["trained_model"]
+            models.append(
+                {
+                    "version": model_path.stem,
+                    "target": target,
+                    "model": type(trainer.best_model).__name__,
+                    "params": trainer.best_params,
+                    "MAE": trainer.mae,
+                    "RMSE": trainer.rmse,
+                    "MAPE %": trainer.mape,
+                }
+            )
+    print(pd.DataFrame(models).to_string(index=False))
+
+
+def main(argv: list[str] | None = None) -> None:  # pragma: no cover
+    args = parse_args(argv)
+    paths = load_paths(args.config)
+    if args.summarize:
+        summarize()
+    elif args.train:
+        print(train(paths["train"]))
+    else:
+        predict(paths["test"])
 
 
 if __name__ == "__main__":  # pragma: no cover

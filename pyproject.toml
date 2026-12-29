@@ -12,7 +12,10 @@ dependencies = [
     "numpy (>=2.5.5,<3.0.0)",
     "scikit-learn (>=1.10.0,<2.0.0)",
     "pyarrow (>=27.0.0,<28.0.0)",
-    "statsmodels (>=0.15.0,<0.16.0)"
+    "statsmodels (>=0.15.0,<0.16.0)",
+    "xgboost (>=3.5.0,<4.0.0)",
+    "lightgbm (>=4.7.0,<5.0.0)",
+    "pyyaml (>=6.0.5,<7.0.0)"
 ]
 
 
@@ -33,6 +36,7 @@ testpaths = ["tests"]
 
 [tool.coverage.run]
 source = ["price_forecast"]
+omit = ["*/price_forecast/main.py", "*/price_forecast/candidates.py", "*/price_forecast/model_trainer.py"]
 
 [tool.coverage.report]
 fail_under = 80

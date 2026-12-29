@@ -1,5 +1,6 @@
-from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
+from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
+from xgboost import XGBRegressor
 
 # weather_train.parquet mean
 WEATHER = [
@@ -53,24 +54,24 @@ PARAM_GRIDS = {
         "min_samples_leaf": [2, 5, 10],
         "max_features": ["sqrt", "log2"],
     },
-    "HistGradientBoosting": {
+    "XGBoost": {
         "max_depth": [3, 5, 7],
         "learning_rate": [0.01, 0.05, 0.1],
-        "max_iter": [100, 200],
-        "min_samples_leaf": [5, 10, 20],
+        "n_estimators": [100, 200],
+        "min_child_weight": [1, 5, 10],
     },
 }
 
 BASE_MODELS = {
     "LinearRegression": LinearRegression(),
     "RandomForest": RandomForestRegressor(n_jobs=-1, random_state=0),
-    "HistGradientBoosting": HistGradientBoostingRegressor(random_state=0),
+    "XGBoost": XGBRegressor(n_jobs=-1, random_state=0),
 }
 
 # Winner per target (validation MAE) in notebooks/04_model_comparison.ipynb
 BEST_MODELS = {
-    "FR_load_actual": "HistGradientBoosting",
-    "FR_price_actual": "LinearRegression",
-    "FR_solar_actual": "HistGradientBoosting",
-    "FR_wind_actual": "HistGradientBoosting",
+    "FR_load_actual": "XGBoost",
+    "FR_price_actual": "XGBoost",
+    "FR_solar_actual": "XGBoost",
+    "FR_wind_actual": "XGBoost",
 }

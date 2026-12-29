@@ -1,6 +1,27 @@
 # CHANGELOG
 
 
+## v0.3.0 (2026-12-29)
+
+### Bug Fixes
+
+- **lint**: Fix lint issues
+  ([`41fc7aa`](https://github.com/Adrian-Khe/price_forecast/commit/41fc7aac9966c6d247deeb9087ac111e28ebd56e))
+
+- **model**: Replace histgb by xgb
+  ([`4ddf01d`](https://github.com/Adrian-Khe/price_forecast/commit/4ddf01de1a7d7a6075d5b469e9bd90568f748433))
+
+### Chores
+
+- **packages**: Update packages
+  ([`83df8af`](https://github.com/Adrian-Khe/price_forecast/commit/83df8af5d091a4a2974d20a1ea66c58e9aecb525))
+
+### Features
+
+- **versioning**: Create versioning tool
+  ([`f7e60ce`](https://github.com/Adrian-Khe/price_forecast/commit/f7e60ce6e45bd115275b36960e1cbf5c7e0be529))
+
+
 ## v0.2.0 (2026-12-27)
 
 ### Features

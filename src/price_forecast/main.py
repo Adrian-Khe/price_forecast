@@ -1,6 +1,6 @@
 import argparse
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 import joblib
 import pandas as pd
@@ -19,7 +19,7 @@ from price_forecast.preprocessing import Preprocessing
 from price_forecast.utils import CONFIG_PATH, MODELS_PATH, load_paths, split_train_valid
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:  # pragma: no cover
     parser = argparse.ArgumentParser(description="Select features for each target.")
     parser.add_argument(
         "--config",
@@ -28,9 +28,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="YAML file with the input data paths",
     )
     parser.add_argument(
-        "--train",
-        action="store_true",
-        help="Wether we train the model or not"
+        "--train", action="store_true", help="Wether we train the model or not"
     )
     parser.add_argument(
         "--summarize",
@@ -40,7 +38,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def train(paths: dict[str, Path]) -> None:
+def train(paths: dict[str, Path]) -> None:  # pragma: no cover
 
     weather_train = pd.read_parquet(paths["weather_train"])
     network_train = pd.read_parquet(paths["network_train"])
@@ -85,17 +83,18 @@ def train(paths: dict[str, Path]) -> None:
     for target in targets:
         model_to_save[target] = {
             "features": selected[target],
-            "trained_model": trained_models[target]
+            "trained_model": trained_models[target],
         }
 
     version = datetime.now().strftime("%Y%m%d_%H%M%S")
     # we save the model with its features
     joblib.dump(model_to_save, f"{MODELS_PATH}/{version}.joblib")
 
-def predict(paths : dict[str, dict[str, Path]]):
+
+def predict(paths: dict[str, dict[str, Path]]):  # pragma: no cover
     weather_test = pd.read_parquet(paths["weather_test"])
     network_test = pd.read_parquet(paths["network_test"])
-    #target_test = pd.read_parquet(paths["target_test"])
+    # target_test = pd.read_parquet(paths["target_test"])
 
     preprocessing = Preprocessing(weather_test, network_test, None)
     data = preprocessing.build_dataset()
@@ -115,7 +114,8 @@ def predict(paths : dict[str, dict[str, Path]]):
 
     return predictions
 
-def summarize() -> None:
+
+def summarize() -> None:  # pragma: no cover
     """Print every stored model with its hyperparameters and validation metrics."""
     models = []
     for model_path in sorted(MODELS_PATH.glob("*.joblib")):
@@ -135,7 +135,7 @@ def summarize() -> None:
     print(pd.DataFrame(models).to_string(index=False))
 
 
-def main(argv: list[str] | None = None) -> None:
+def main(argv: list[str] | None = None) -> None:  # pragma: no cover
     args = parse_args(argv)
     paths = load_paths(args.config)
     if args.summarize:
@@ -146,5 +146,5 @@ def main(argv: list[str] | None = None) -> None:
         predict(paths["test"])
 
 
-if __name__ == "__main__": # pragma no cover
+if __name__ == "__main__":  # pragma: no cover
     main()

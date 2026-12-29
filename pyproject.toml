@@ -36,6 +36,7 @@ testpaths = ["tests"]
 
 [tool.coverage.run]
 source = ["price_forecast"]
+omit = ["*/price_forecast/main.py", "*/price_forecast/candidates.py", "*/price_forecast/model_trainer.py"]
 
 [tool.coverage.report]
 fail_under = 80

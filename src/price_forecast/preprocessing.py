@@ -6,6 +6,8 @@ MissingMethod = Literal["drop", "interpolate", "mean"]
 
 
 class Preprocessing:
+    """Build the model dataset from weather, network and (optional) targets."""
+
     def __init__(
         self,
         weather_data: pd.DataFrame,
@@ -17,6 +19,7 @@ class Preprocessing:
         self.target_data = target_data
 
     def add_calendar(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Add hour, day of week and day of year columns."""
         time = pd.DatetimeIndex(df.index)
         return df.assign(
             hour=time.hour,
@@ -44,6 +47,7 @@ class Preprocessing:
         raise ValueError(f"Unknown method: {method}")
 
     def build_dataset(self) -> pd.DataFrame:
+        """Merge all sources; drop rows without target only if targets are given."""
         dataset = self.france_mean(self.weather_data).join(self.network)
         dataset = self.handle_missing(dataset)
         dataset = self.add_calendar(dataset)

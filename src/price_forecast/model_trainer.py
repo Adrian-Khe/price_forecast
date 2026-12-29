@@ -16,17 +16,7 @@ class ModelTrainer:
         scoring: str = "neg_mean_absolute_error",
         n_jobs: int = -1,
     ) -> None:
-        """
-        Initialize ModelTrainer.
-
-        Args:
-            model: Base sklearn model to tune
-            param_grid: Dictionary of parameters for GridSearchCV.
-                If empty/None, no tuning.
-            cv: Number of time series splits (training data must be time-ordered)
-            scoring: Scoring metric for GridSearchCV
-            n_jobs: Number of parallel jobs (-1 for all cores)
-        """
+        """param_grid: GridSearchCV grid (no tuning if empty); cv: time splits."""
         self.model = model
         self.param_grid = param_grid or {}
         self.cv = cv
@@ -39,16 +29,7 @@ class ModelTrainer:
         self.mape = None
 
     def tune(self, X_train: pd.DataFrame, y_train: pd.Series) -> BaseEstimator:
-        """
-        Tune model using GridSearchCV if param_grid is provided.
-
-        Args:
-            X_train: Training features
-            y_train: Training target
-
-        Returns:
-            Tuned model (or original model if no param_grid)
-        """
+        """Fit the model, tuned with GridSearchCV when a grid is given."""
         if not self.param_grid:
             self.best_model = clone(self.model)
             self.best_model.fit(X_train, y_train)
@@ -69,15 +50,7 @@ class ModelTrainer:
         return self.best_model
 
     def predict(self, X: pd.DataFrame) -> np.ndarray:
-        """
-        Make predictions using the tuned model.
-
-        Args:
-            X: Features to predict on
-
-        Returns:
-            Array of predictions
-        """
+        """Predict with the fitted model."""
         if self.best_model is None:
             raise ValueError("Model not tuned yet. Call tune() first.")
 
@@ -88,16 +61,7 @@ class ModelTrainer:
         X_valid: pd.DataFrame,
         y_valid: pd.Series,
     ) -> dict:
-        """
-        Evaluate tuned model on validation set.
-
-        Args:
-            X_valid: Validation features
-            y_valid: Validation target
-
-        Returns:
-            Dictionary with MAE, RMSE, MAPE %
-        """
+        """Return MAE, RMSE and MAPE on the validation set (also stored on self)."""
         predictions = self.predict(X_valid)
         self.mae = mean_absolute_error(y_valid, predictions)
         self.rmse = np.sqrt(mean_squared_error(y_valid, predictions))

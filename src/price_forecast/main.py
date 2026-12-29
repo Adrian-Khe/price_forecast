@@ -20,6 +20,7 @@ from price_forecast.utils import CONFIG_PATH, MODELS_PATH, load_paths, split_tra
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:  # pragma: no cover
+    """Parse the command line (--config, --train, --summarize)."""
     parser = argparse.ArgumentParser(description="Select features for each target.")
     parser.add_argument(
         "--config",
@@ -39,6 +40,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:  # pragma: 
 
 
 def train(paths: dict[str, Path]) -> None:  # pragma: no cover
+    """Select features, tune the best model of each target and save them."""
 
     weather_train = pd.read_parquet(paths["weather_train"])
     network_train = pd.read_parquet(paths["network_train"])
@@ -92,6 +94,7 @@ def train(paths: dict[str, Path]) -> None:  # pragma: no cover
 
 
 def predict(paths: dict[str, dict[str, Path]]):  # pragma: no cover
+    """Predict the test year with the latest saved models."""
     weather_test = pd.read_parquet(paths["weather_test"])
     network_test = pd.read_parquet(paths["network_test"])
     # target_test = pd.read_parquet(paths["target_test"])
@@ -136,6 +139,7 @@ def summarize() -> None:  # pragma: no cover
 
 
 def main(argv: list[str] | None = None) -> None:  # pragma: no cover
+    """Run summarize, train or predict depending on the arguments."""
     args = parse_args(argv)
     paths = load_paths(args.config)
     if args.summarize:

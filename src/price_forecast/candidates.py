@@ -49,16 +49,14 @@ SCALE_BY = {
 PARAM_GRIDS = {
     "LinearRegression": {},
     "RandomForest": {
-        "n_estimators": [50, 100, 200],
+        "n_estimators": [10, 25, 50],
         "max_depth": [10, 15, 20],
-        "min_samples_leaf": [2, 5, 10],
-        "max_features": ["sqrt", "log2"],
+        "min_samples_leaf": [2, 5],
     },
     "XGBoost": {
         "max_depth": [3, 5, 7],
-        "learning_rate": [0.01, 0.05, 0.1],
-        "n_estimators": [100, 200],
-        "min_child_weight": [1, 5, 10],
+        "learning_rate": [0.01, 0.1],
+        "n_estimators": [10, 25, 50],
     },
 }
 
@@ -73,5 +71,5 @@ BEST_MODELS = {
     "FR_load_actual": "XGBoost",
     "FR_price_actual": "XGBoost",
     "FR_solar_actual": "XGBoost",
-    "FR_wind_actual": "XGBoost",
+    "FR_wind_actual": "RandomForest",
 }

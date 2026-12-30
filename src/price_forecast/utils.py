@@ -6,6 +6,7 @@ import yaml
 ROOT_DIR = Path(__file__).resolve().parents[2]
 CONFIG_PATH = ROOT_DIR / "config" / "config_template.yml"
 MODELS_PATH = ROOT_DIR / "models"
+RESULT_PATH = ROOT_DIR / "results"
 
 
 def load_paths(config_path: Path = CONFIG_PATH) -> dict[str, dict[str, Path]]:

@@ -1,0 +1,8 @@
+paths:
+  train:
+    weather_train: data/weather_train.parquet
+    network_train: data/network_train.parquet
+    target_train: data/target_train.parquet
+  test:
+    weather_test: data/weather_test.parquet
+    network_test: data/network_test.parquet

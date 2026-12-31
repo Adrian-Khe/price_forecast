@@ -25,6 +25,7 @@ class Preprocessing:
             hour=time.hour,
             dayofweek=time.dayofweek,
             dayofyear=time.dayofyear,
+            month=time.month,
         )
 
     def france_mean(self, weather: pd.DataFrame) -> pd.DataFrame:

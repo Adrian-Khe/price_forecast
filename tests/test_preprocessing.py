@@ -29,7 +29,15 @@ NETWORK = pd.DataFrame({"EEX_GAS_PEG": [30.0, np.nan, np.nan, 60.0]}, index=HOUR
 TARGET = pd.DataFrame(
     {"FR_load_actual": [50_000.0, np.nan, 52_000.0, 53_000.0]}, index=HOURS
 )
-FEATURE_COLUMNS = ["2t", "ssrd", "EEX_GAS_PEG", "hour", "dayofweek", "dayofyear"]
+FEATURE_COLUMNS = [
+    "2t",
+    "ssrd",
+    "EEX_GAS_PEG",
+    "hour",
+    "dayofweek",
+    "dayofyear",
+    "month",
+]
 
 
 def test_build_dataset_fills_feature_gaps_and_drops_target_gaps():
@@ -60,6 +68,7 @@ def test_add_calendar_uses_index_time():
     assert result["hour"].tolist() == [0, 21, 22]
     assert result["dayofweek"].tolist() == [0, 0, 0]
     assert result["dayofyear"].tolist() == [1, 183, 183]
+    assert result["month"].tolist() == [1, 7, 7]
 
 
 MISSING = pd.DataFrame(

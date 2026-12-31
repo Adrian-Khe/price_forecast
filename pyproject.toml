@@ -3,7 +3,7 @@ name = "price-forecast"
 version = "0.3.0"
 description = "Hourly forecasting of french power load"
 authors = [
-    {name = "Adrian-Khe",email = "adrian.khelili@eviden.com"}
+    {name = "Adrian-Khe",email = "adriankhelili29@gmail.com"}
 ]
 readme = "README.md"
 requires-python = ">=3.12"

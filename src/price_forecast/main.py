@@ -16,10 +16,16 @@ from price_forecast.candidates import (
 from price_forecast.feature_selection import FeatureSelector
 from price_forecast.model_trainer import ModelTrainer
 from price_forecast.preprocessing import Preprocessing
-from price_forecast.utils import CONFIG_PATH, MODELS_PATH, load_paths, split_train_valid
+from price_forecast.utils import (
+    CONFIG_PATH,
+    MODELS_PATH,
+    RESULT_PATH,
+    load_paths,
+    split_train_valid,
+)
 
 
-def parse_args(argv: list[str] | None = None) -> argparse.Namespace:  # pragma: no cover
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     """Parse the command line (--config, --train, --summarize)."""
     parser = argparse.ArgumentParser(description="Select features for each target.")
     parser.add_argument(
@@ -29,7 +35,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:  # pragma: 
         help="YAML file with the input data paths",
     )
     parser.add_argument(
-        "--train", action="store_true", help="Wether we train the model or not"
+        "--train", action="store_true", help="Whether we train the model or not"
+    )
+    parser.add_argument(
+        "--no-validation",
+        action="store_true",
+        help="Train on all available data without a validation split",
     )
     parser.add_argument(
         "--summarize",
@@ -39,7 +50,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:  # pragma: 
     return parser.parse_args(argv)
 
 
-def train(paths: dict[str, Path]) -> None:  # pragma: no cover
+def train(paths: dict[str, Path], validation: bool = True) -> None:
     """Select features, tune the best model of each target and save them."""
 
     weather_train = pd.read_parquet(paths["weather_train"])
@@ -49,11 +60,18 @@ def train(paths: dict[str, Path]) -> None:  # pragma: no cover
     preprocessing = Preprocessing(weather_train, network_train, target_data)
     data = preprocessing.build_dataset()
 
-    train, valid = split_train_valid(data)
+    if validation:
+        train, valid = split_train_valid(data)
+    else:
+        train = data
+
+    # always split on 2020-2023 / 2024 for feature selection
+    # even if we train on all data
+    selection_train, selection_valid = split_train_valid(data)
 
     targets = list(target_data.columns)
 
-    # Feature selection
+    # feature selection
     model_selector = DecisionTreeRegressor(criterion="absolute_error", random_state=0)
     selector = FeatureSelector(model_selector, metric="mae")
 
@@ -61,24 +79,33 @@ def train(paths: dict[str, Path]) -> None:  # pragma: no cover
     for target in targets:
         scale_by = SCALE_BY.get(target)
         features = CANDIDATES[target]
-        selected[target] = selector.select(train, valid, features, target, scale_by)
+        selected[target] = selector.select(
+            selection_train,
+            selection_valid,
+            features,
+            target,
+            scale_by,
+        )
         print(f"{target}: {selected[target]}")
 
-    # Best model per target, chosen in notebooks/04_model_comparison.ipynb
+    # best model per target
     trained_models = {}
     for target in targets:
         model_name = BEST_MODELS[target]
         scale_by = SCALE_BY.get(target)
-        y_train, y_valid = train[target], valid[target]
+        y_train = train[target]
         if scale_by:
             y_train = y_train / train[scale_by]
-            y_valid = y_valid / valid[scale_by]
 
         trainer = ModelTrainer(
             BASE_MODELS[model_name], param_grid=PARAM_GRIDS[model_name]
         )
         trainer.tune(train[selected[target]], y_train)
-        trainer.evaluate(valid[selected[target]], y_valid)
+        if validation:
+            y_valid = valid[target]
+            if scale_by:
+                y_valid = y_valid / valid[scale_by]
+            trainer.evaluate(valid[selected[target]], y_valid)
         trained_models[target] = trainer
 
     model_to_save = {}
@@ -89,11 +116,11 @@ def train(paths: dict[str, Path]) -> None:  # pragma: no cover
         }
 
     version = datetime.now().strftime("%Y%m%d_%H%M%S")
-    # we save the model with its features
+    # we save the model with its features, and its evaluations metrics
     joblib.dump(model_to_save, f"{MODELS_PATH}/{version}.joblib")
 
 
-def predict(paths: dict[str, dict[str, Path]]):  # pragma: no cover
+def predict(paths: dict[str, dict[str, Path]]):
     """Predict the test year with the latest saved models."""
     weather_test = pd.read_parquet(paths["weather_test"])
     network_test = pd.read_parquet(paths["network_test"])
@@ -115,10 +142,11 @@ def predict(paths: dict[str, dict[str, Path]]):  # pragma: no cover
         if scale_by:
             predictions[target] *= data[scale_by]
 
-    return predictions
+    predictions = pd.DataFrame(predictions).assign(start_date=data.index)
+    predictions.to_parquet(RESULT_PATH / "test_results.parquet")
 
 
-def summarize() -> None:  # pragma: no cover
+def summarize() -> None:
     """Print every stored model with its hyperparameters and validation metrics."""
     models = []
     for model_path in sorted(MODELS_PATH.glob("*.joblib")):
@@ -138,17 +166,17 @@ def summarize() -> None:  # pragma: no cover
     print(pd.DataFrame(models).to_string(index=False))
 
 
-def main(argv: list[str] | None = None) -> None:  # pragma: no cover
+def main(argv: list[str] | None = None) -> None:
     """Run summarize, train or predict depending on the arguments."""
     args = parse_args(argv)
     paths = load_paths(args.config)
     if args.summarize:
         summarize()
     elif args.train:
-        print(train(paths["train"]))
+        train(paths["train"], validation=not args.no_validation)
     else:
         predict(paths["test"])
 
 
-if __name__ == "__main__":  # pragma: no cover
+if __name__ == "__main__":
     main()

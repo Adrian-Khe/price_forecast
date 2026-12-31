@@ -143,7 +143,6 @@ def predict(paths: dict[str, dict[str, Path]]):
             predictions[target] *= data[scale_by]
 
     predictions = pd.DataFrame(predictions, index=data.index).assign(start_date=data.index)
-    print(predictions)
     predictions.to_parquet(RESULT_PATH / "test_predictions.parquet")
 
 

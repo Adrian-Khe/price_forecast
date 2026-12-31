@@ -18,8 +18,8 @@ from price_forecast.model_trainer import ModelTrainer
 from price_forecast.preprocessing import Preprocessing
 from price_forecast.utils import (
     CONFIG_PATH,
-    RESULT_PATH,
     MODELS_PATH,
+    RESULT_PATH,
     load_paths,
     split_train_valid,
 )
@@ -142,8 +142,8 @@ def predict(paths: dict[str, dict[str, Path]]):
         if scale_by:
             predictions[target] *= data[scale_by]
 
-    predictions = pd.DataFrame(predictions, index=data.index).assign(start_date=data.index)
-    predictions.to_parquet(RESULT_PATH / "test_predictions.parquet")
+    predictions = pd.DataFrame(predictions).assign(start_date=data.index)
+    predictions.to_parquet(RESULT_PATH / "test_results.parquet")
 
 
 def summarize() -> None:

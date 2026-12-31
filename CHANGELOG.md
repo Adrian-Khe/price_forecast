@@ -1,6 +1,36 @@
 # CHANGELOG
 
 
+## v0.3.1 (2026-12-31)
+
+### Bug Fixes
+
+- **directories**: Add needed empty dirs
+  ([`b26c4eb`](https://github.com/Adrian-Khe/price_forecast/commit/b26c4eb1fffaf4c053dd2217bc6624bd91e0f203))
+
+- **model**: Change model choice for wind to random forest
+  ([`dfd0e51`](https://github.com/Adrian-Khe/price_forecast/commit/dfd0e51cdd1761329cae4282f40830eeb0d47529))
+
+- **results**: Change results filename
+  ([`f7ef9cb`](https://github.com/Adrian-Khe/price_forecast/commit/f7ef9cb35cced811d9bd84379f7950b378c2bf36))
+
+- **test**: Fix broken tests
+  ([`33c52d4`](https://github.com/Adrian-Khe/price_forecast/commit/33c52d4325e6b0a429e4aa83097a10969b6dedfb))
+
+### Chores
+
+- **config**: Config template exemple
+  ([`7012cbe`](https://github.com/Adrian-Khe/price_forecast/commit/7012cbeee667ed298d812ab9eef7f23eac3d7ec5))
+
+- **mail**: Change mail address
+  ([`c88d5aa`](https://github.com/Adrian-Khe/price_forecast/commit/c88d5aafcfde06724d72e0b6cf988c22dd499b30))
+
+### Documentation
+
+- Update readme and docstrings
+  ([`cbe4d6d`](https://github.com/Adrian-Khe/price_forecast/commit/cbe4d6df513aba041b6dbe7460c66d7f741ab89f))
+
+
 ## v0.3.0 (2026-12-29)
 
 ### Bug Fixes

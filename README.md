@@ -18,6 +18,7 @@ Data paths are listed in `config/config_template.yml`; use `--config` for anothe
 ```bash
 poetry run price-forecast --train      # select features, tune and save the models
 poetry run price-forecast --summarize  # list saved models: params, MAE, RMSE, MAPE
+poetry run price-forecast --train --no-validation # trains on all data with no validation
 poetry run price-forecast              # predict 2025 with the latest saved model
 ```
 
@@ -29,9 +30,15 @@ Run `--train` before predicting.
 - Train 2020-2023, validation 2024.
 - Features are selected per target by backward elimination on the validation MAE.
 - Solar and wind are predicted as a share of installed capacity, then multiplied back.
-- The model of each target is chosen in `notebooks/04_model_comparison.ipynb`
+- The model of each target is chosen in `notebook/model_comparison.ipynb`
   and set in `BEST_MODELS` (`candidates.py`).
 - Hyperparameters are tuned with `GridSearchCV` and `TimeSeriesSplit`.
+
+## Model comparison
+
+![Model comparison by target](docs/model_comparison.png)
+
+Full details and parameters: [notebook/model_comparison.ipynb](notebook/model_comparison.ipynb).
 
 ## Development
 

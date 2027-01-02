@@ -1,6 +1,14 @@
 # CHANGELOG
 
 
+## v0.3.2 (2027-01-02)
+
+### Bug Fixes
+
+- **readme**: Complete readme with model comparison
+  ([`f69cdd9`](https://github.com/Adrian-Khe/price_forecast/commit/f69cdd962631754cfba2ef6ee9a7c6e8bbeaed1e))
+
+
 ## v0.3.1 (2026-12-31)
 
 ### Bug Fixes

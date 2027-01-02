@@ -1,6 +1,6 @@
 [project]
 name = "price-forecast"
-version = "0.3.1"
+version = "0.3.2"
 description = "Hourly forecasting of french power load"
 authors = [
     {name = "Adrian-Khe",email = "adriankhelili29@gmail.com"}

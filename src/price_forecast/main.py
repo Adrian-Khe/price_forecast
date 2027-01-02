@@ -142,8 +142,9 @@ def predict(paths: dict[str, dict[str, Path]]):
         if scale_by:
             predictions[target] *= data[scale_by]
 
-    predictions = pd.DataFrame(predictions).assign(start_date=data.index)
-    predictions.to_parquet(RESULT_PATH / "test_results.parquet")
+    predictions = pd.DataFrame(predictions)
+    predictions.insert(0, "start_date", data.index)
+    predictions.to_parquet(RESULT_PATH / "test_results.parquet", index=False)
 
 
 def summarize() -> None:
